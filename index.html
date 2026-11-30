@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ice Polar · Identidade Visual</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400..800&family=Nunito:wght@400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: manual de marca da Ice Polar como uma página que se monta com o scroll, doce e confiante
+   IDEA: a calda escorre e revela a marca; o leitor rola e a sorveteria se monta
+   PICTURE: logo, paleta, calda, embalagens e fotos ambientadas, com cortes e janelas em forma de calda
+   COLOUR and TYPE: rosa chiclete, menta, baunilha, chocolate, caramelo; Baloo 2 + Nunito
+   LAYOUT: mobile primeiro; seções presas (pin) com GSAP ScrollTrigger e rolagem suave Lenis */
+:root{--rosa:#F0457E;--menta:#8FDCCB;--baun:#FFF3E1;--choc:#5A2E1B;--cara:#E9A24B;--rosac:#F7A8C2;--rosad:#D2306A;color-scheme:light}
+*{box-sizing:border-box;margin:0;min-width:0}
+html{background:var(--baun)}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{font:17px/1.55 Nunito,system-ui,sans-serif;color:var(--choc);background:var(--baun);overflow-x:clip}
+img{display:block;max-width:100%}
+.t{font-family:'Baloo 2',sans-serif;font-weight:800;line-height:.95;letter-spacing:-.01em}
+.lbl{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+.wrap{max-width:1240px;margin:0 auto;padding:0 6vw}
+section{position:relative}
+.full{min-height:100svh}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
+.w>span{display:inline-block}
+.drip{position:absolute;left:0;top:0;width:100%;pointer-events:none}
+.drip rect{transform-box:fill-box;transform-origin:top}
+
+/* navegação */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 4vw;
+  background:color-mix(in srgb,var(--baun) 82%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:transform .4s}
+.nav img{width:34px;height:34px;flex:none}
+.nav .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav .links::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;color:var(--choc);font-weight:800;font-size:13px;padding:8px 12px;border-radius:99px;min-height:36px;display:flex;align-items:center}
+.nav a.on{background:var(--choc);color:var(--baun)}
+.nav .count{flex:none;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
+.bar{position:fixed;left:0;top:0;height:3px;width:100%;background:var(--rosa);transform-origin:left;transform:scaleX(0);z-index:60}
+.hint{position:fixed;right:4vw;bottom:18px;z-index:40;font-size:12px;font-weight:800;opacity:.55;display:none}
+@media(min-width:900px){.hint{display:block}}
+
+/* 0 abertura */
+#inicio{height:100svh;overflow:hidden;display:grid;place-items:center;text-align:center}
+#inicio .logo{width:min(64vw,400px);margin:0 auto}
+#inicio h1{font-size:clamp(54px,11vw,128px);margin-top:3svh}
+#inicio .sub{font-weight:700;margin-top:10px}
+#inicio .down{position:absolute;bottom:4svh;left:0;right:0;font-weight:800;font-size:14px}
+
+/* 1 ponto de partida */
+#partida{padding:16svh 0 14svh}
+#partida h2,.h2{font-size:clamp(40px,7.5vw,84px)}
+.grid2{display:grid;gap:28px;margin-top:6svh}
+@media(min-width:900px){.grid2{grid-template-columns:1fr 1fr;gap:48px}}
+.hoje{border-radius:20px;overflow:hidden;position:relative}
+.hoje img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.hoje .tag{position:absolute;left:14px;top:14px;background:var(--choc);color:var(--baun);font-weight:800;font-size:13px;padding:6px 12px;border-radius:99px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:#fff;border-radius:18px;padding:18px}
+.card b{font-family:'Baloo 2',sans-serif;font-size:clamp(22px,3vw,30px);display:block;line-height:1.05;color:var(--rosa)}
+.card p{font-size:15px;line-height:1.45;margin-top:8px}
+
+/* 2 conceito */
+#conceito .pin{height:100svh;background:var(--rosa);color:#fff;display:flex;align-items:center;padding:0 7vw;overflow:hidden}
+#conceito .words{font-size:clamp(48px,10.5vw,140px)}
+#conceito .words span{display:inline-block;margin-right:.22em;opacity:.16}
+
+/* 3 cores */
+#cores{padding:14svh 0 12svh}
+#cores .wrap{max-width:1440px}
+#cores .head{display:grid;gap:18px;margin-bottom:5svh}
+#cores .head h2{font-size:clamp(38px,5vw,68px);line-height:1;color:var(--choc)}
+#cores .head p{font-size:clamp(16px,1.4vw,19px);line-height:1.55;max-width:460px;align-self:end}
+#cores .phint{font-size:13px;font-weight:800;opacity:.55;margin-top:14px}
+.pal{display:flex;flex-direction:column;gap:12px}
+.pal>div{position:relative;overflow:hidden;flex:1 1 0;min-width:0;border-radius:22px;padding:22px;min-height:120px;cursor:pointer;transition:flex-grow .7s cubic-bezier(.65,0,.25,1),padding .5s,box-shadow .4s;outline:none}
+.pal>div.lt{box-shadow:inset 0 0 0 1.5px rgba(90,46,27,.12)}
+.pal>div:focus-visible{box-shadow:0 0 0 3px var(--choc)}
+.pal .nm{font-size:clamp(26px,2.3vw,38px);line-height:1}
+.pal .hex{margin-top:14px;font-size:13px;font-weight:800;display:flex;align-items:center;gap:10px}
+.pal .hex button{font:800 12px Nunito,sans-serif;border:2px solid currentColor;background:transparent;color:inherit;border-radius:99px;padding:6px 12px;min-height:34px;cursor:pointer}
+.pal .why{width:min(440px,72vw);opacity:0;transform:translateY(12px);transition:opacity .25s,transform .25s;max-height:0;overflow:hidden}
+.pal>div.on .why{opacity:1;transform:none;max-height:600px;transition:opacity .45s .3s,transform .45s .3s;margin-top:22px}
+.pal .why .papel{display:inline-block;font-weight:800;font-size:13px;padding:6px 13px;border-radius:99px;border:2px solid currentColor;margin-bottom:16px}
+.pal .why p{font-size:clamp(16px,1.35vw,19px);line-height:1.5;margin-bottom:14px}
+.pal .why p b{display:block;font-size:12px;opacity:.75}
+@media(min-width:900px){
+ #cores .head{grid-template-columns:1.2fr 1fr;align-items:end}
+ .pal{flex-direction:row;height:min(64svh,560px)}
+ .pal>div{padding:30px;display:flex;flex-direction:column;min-height:0}
+ .pal .hex{margin-top:auto;flex-direction:column;align-items:flex-start;gap:8px;font-size:14px}
+ .pal .why{position:absolute;left:30px;right:30px;width:auto;max-width:460px;top:96px;margin:0!important;max-height:none}
+ .pal>div.on{flex-grow:3.4}
+ .pal.has-on>div:not(.on){padding:30px 18px}
+ .pal.has-on>div:not(.on) .nm{font-size:19px}
+ .pal .nm{transition:font-size .5s}
+}
+
+/* 4 tipografia */
+#tipo{padding:16svh 0;overflow:hidden}
+.rail{white-space:nowrap;will-change:transform}
+.rail.a{font-size:clamp(110px,26vw,300px);color:var(--rosa)}
+.rail.b{font-family:Nunito,sans-serif;font-weight:800;font-size:clamp(64px,14vw,160px);opacity:.9}
+.tp{margin-top:6svh;display:grid;gap:14px}
+.tp-top{display:grid;gap:14px}
+.tcard{background:#fff;border-radius:26px;padding:26px}
+.pairT{font-size:clamp(48px,7vw,92px);line-height:1;color:var(--choc)}
+.pairT .t{font-weight:800}
+.pairT .nu{font-family:Nunito,sans-serif;font-weight:300;color:var(--rosa)}
+.pairI{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:40px}
+.pairI div{border-top:1.5px solid #5A2E1B22;padding-top:14px}
+.pairI b{display:block;font-size:16px}
+.pairI span{font-size:14px;opacity:.75;display:block;margin-top:4px}
+.aaC{display:flex;flex-direction:column;justify-content:space-between;gap:16px;min-height:260px;overflow:hidden}
+.aa{font-family:'Baloo 2',sans-serif;font-weight:400;font-size:clamp(120px,17vw,240px);line-height:.85;color:var(--choc);transition:font-weight .7s cubic-bezier(.6,0,.3,1),color .7s}
+.wts{display:flex;flex-wrap:wrap;gap:8px}
+.wts button,.fsw button{font:800 13px Nunito,sans-serif;border:1.5px solid #5A2E1B33;border-radius:99px;padding:7px 14px;min-height:36px;background:transparent;color:var(--choc);cursor:pointer;transition:background .3s,color .3s,border-color .3s}
+.wts button.on,.fsw button.on{background:var(--rosa);border-color:var(--rosa);color:#fff}
+.glHead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.glHead b{font-size:15px}
+.fsw{display:flex;gap:6px}
+.glBody{display:grid;gap:18px}
+.glg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.glg button{aspect-ratio:1;border:0;border-radius:12px;background:transparent;color:var(--choc);font-family:inherit;font-size:clamp(18px,2vw,24px);font-weight:600;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+.glg button.on{background:var(--rosa);color:#fff;transform:scale(1.06)}
+.glg button:focus-visible{outline:3px solid var(--menta)}
+.big{order:-1;background:var(--rosa);color:var(--baun);border-radius:22px;aspect-ratio:1.4;display:grid;place-items:center;font-size:clamp(110px,26vw,220px);font-weight:800;line-height:1;text-shadow:6px 6px 0 var(--choc)}
+@media(min-width:900px){
+ .tp-top{grid-template-columns:1fr 1fr}
+ .glg{grid-template-columns:repeat(13,minmax(0,1fr))}
+ .glBody{grid-template-columns:1fr 280px;align-items:start}
+ .big{order:0;aspect-ratio:1}
+}
+
+/* 6 logo */
+#logo .pin{height:100svh;background:var(--choc);color:var(--baun);display:flex;flex-direction:column;justify-content:center;gap:4svh;padding:70px 7vw 0;overflow:hidden}
+#logo h2{font-size:clamp(36px,7vw,84px);max-width:900px}
+#logo .stage{position:relative;height:44svh}
+#logo .layer{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4vw;flex-wrap:wrap}
+#logo .a img{position:absolute;width:min(56vw,300px)}
+#logo .b figure{display:flex;flex-direction:column;align-items:center;gap:10px;margin:0;font-size:13px;font-weight:800}
+#logo .b .hz{background:#fff;border-radius:14px;padding:14px 16px}
+#logo .cap{font-size:15px;font-weight:800;text-align:center;min-height:1.5em}
+
+/* 7 tamanho */
+#tamanho .pin{height:100svh;display:flex;flex-direction:column;justify-content:center;gap:5svh;padding:70px 7vw 0;overflow:hidden}
+#tamanho .row{display:grid;grid-template-columns:minmax(0,1fr) 180px;align-items:center;gap:16px;max-width:900px}
+#tamanho .box{height:180px;display:grid;place-items:center}
+#tamanho .px{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:clamp(40px,8vw,72px);color:var(--rosa);line-height:1;font-variant-numeric:tabular-nums}
+
+/* 8 embalagens (rolagem horizontal) */
+#embalagens .pin{height:100svh;background:var(--choc);color:var(--baun);overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding-top:60px}
+#embalagens .head{padding:0 6vw 3svh}
+#embalagens .track{display:flex;gap:4vw;padding:0 6vw;width:max-content;will-change:transform}
+.pk{flex:none;width:min(66vw,330px);display:flex;flex-direction:column;gap:10px}
+.pk img{width:100%;aspect-ratio:734/1100;object-fit:cover;border-radius:18px;box-shadow:0 24px 50px rgba(0,0,0,.25)}
+.pk b{font-family:'Baloo 2',sans-serif;font-size:26px;line-height:1}
+.pk span{font-size:14px;opacity:.85}
+.pk.rules{width:min(84vw,560px);background:var(--baun);color:var(--choc);border-radius:22px;padding:24px;align-self:stretch;justify-content:center}
+.pk.rules ol{list-style:none;padding:0;display:grid;gap:12px;counter-reset:r}
+.pk.rules li{counter-increment:r;font-size:15px;line-height:1.45;padding-left:44px;position:relative}
+.pk.rules li::before{content:counter(r);position:absolute;left:0;top:-4px;font:800 30px 'Baloo 2',sans-serif;color:var(--rosa)}
+
+/* 9 são carlos */
+#saocarlos{background:var(--rosa);color:#fff;padding:16svh 0 0;overflow:hidden}
+#saocarlos .grid2{align-items:center}
+#saocarlos .zoom{position:relative;width:min(70vw,340px);aspect-ratio:734/1100;border-radius:18px;overflow:hidden;box-shadow:0 30px 60px rgba(90,46,27,.25);justify-self:center}
+#saocarlos .zoom img{display:block;width:100%;height:100%;object-fit:cover}
+#saocarlos .city{display:block;width:100%;height:auto;margin-top:8svh}
+#saocarlos .city .bd{transform-box:fill-box;transform-origin:bottom}
+#saocarlos .city .dome{transform-box:fill-box;transform-origin:50% 100%}
+
+/* 10 imagens ambientadas: janela de calda */
+#imagens .pin{height:100svh;background:var(--choc);overflow:hidden}
+#imagens .photo{position:absolute;inset:0;background:#000}
+#imagens .photo picture{display:contents}#imagens .photo img{width:100%;height:100%;object-fit:cover}
+#imagens .copy{position:absolute;left:6vw;right:6vw;bottom:8svh;color:#fff;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+#imagens .copy .t{font-size:clamp(42px,8vw,96px)}
+.gal{display:grid;gap:16px;padding:12svh 6vw;overflow:hidden;background:var(--choc);color:var(--baun)}
+@media(min-width:900px){.gal{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding:20svh 6vw}}
+.gal figure{margin:0;display:flex;flex-direction:column;gap:10px}
+.gal img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:18px}
+.gal b{font-size:16px}
+.gal .note{font-size:13px;opacity:.7;grid-column:1/-1;margin-top:120px;text-align:center}
+
+/* 11 instagram */
+#social{padding:16svh 0;overflow:hidden}
+.phone{width:min(86vw,380px);margin:5svh auto 0;background:#fff;border-radius:36px;padding:18px 14px 22px;box-shadow:0 40px 80px rgba(90,46,27,.22);border:8px solid var(--choc)}
+.ig-top{display:flex;align-items:center;gap:14px;padding:6px 6px 12px}
+.ig-top .av{width:78px;height:78px;border-radius:50%;padding:3px;background:conic-gradient(var(--rosa),var(--cara),var(--rosa));flex:none}
+.ig-top .av img{width:100%;height:100%;border-radius:50%;border:3px solid #fff;background:var(--menta)}
+.ig-top .stats{display:flex;gap:14px;font-size:13px;text-align:center;flex:1;justify-content:space-around}
+.ig-top .stats b{display:block;font-size:16px}
+.ig-bio{font-size:13px;line-height:1.45;padding:0 6px}
+.ig-bio b{font-size:14px}
+.ig-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 6px}
+.ig-btns span{background:var(--rosa);color:#fff;font-weight:800;font-size:13px;text-align:center;padding:8px;border-radius:10px}
+.ig-btns span+span{background:var(--baun);color:var(--choc)}
+.ig-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:10px}
+.ig-grid img{width:100%;aspect-ratio:1;object-fit:cover}
+
+/* 11b site */
+#site{padding:16svh 0 14svh;overflow:hidden;background:var(--baun)}
+.shead{text-align:center}
+.shead h2{font-size:clamp(38px,7vw,84px);margin-top:10px}
+.stage3{position:relative;margin-top:6svh;display:grid;place-items:center;padding:4svh 0}
+.mrow{position:absolute;left:0;display:flex;white-space:nowrap;width:max-content;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:clamp(70px,15vw,230px);line-height:1;letter-spacing:-.01em;will-change:transform;pointer-events:none}
+.mrow span{padding-right:.3em}
+.mrow.r1{top:4%;color:var(--rosa)}
+.mrow.r2{top:50%;translate:0 -50%;color:var(--menta)}
+.mrow.r3{bottom:4%;color:var(--choc)}
+.tablet{position:relative;z-index:2;display:block;width:min(86vw,900px);aspect-ratio:4/3;background:#2a160c;border-radius:clamp(22px,3vw,44px);padding:clamp(10px,1.6vw,22px);box-shadow:0 50px 90px rgba(90,46,27,.35),inset 0 0 0 2px rgba(255,255,255,.08)}
+.tablet img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:clamp(12px,1.6vw,22px);display:block}
+.tablet .cam{position:absolute;top:50%;left:clamp(4px,.7vw,9px);width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#4b2a1a}
+.tablet img{transition:filter .3s}.tablet:hover img{filter:brightness(1.05)}
+.scta{text-align:center;margin-top:5svh}
+.lpbtn{display:inline-flex;align-items:center;gap:12px;background:var(--rosa);color:#fff;text-decoration:none;font-weight:800;font-size:18px;min-height:58px;padding:0 30px;border-radius:99px;box-shadow:0 8px 0 var(--rosad);transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
+.lpbtn:hover{transform:translateY(-3px);box-shadow:0 11px 0 var(--rosad)}
+.lpbtn span{transition:transform .3s}.lpbtn:hover span{transform:translateX(5px)}
+
+/* 12 fim */
+#fim{min-height:100svh;display:grid;place-items:center;text-align:center;padding:12svh 6vw}
+#fim img{width:min(56vw,320px);margin:0 auto 4svh}
+#fim .t{font-size:clamp(60px,13vw,150px)}
+#fim .ch{display:inline-block}
+</style>
+</head>
+<body>
+<div class="bar" id="bar"></div>
+<nav class="nav" aria-label="Seções">
+  <img src="img/icone-c.svg" alt="Ice Polar">
+  <div class="links" id="links"></div>
+  <span class="count" id="count">01 / 12</span>
+</nav>
+<div class="hint">← → ou ↑ ↓ para navegar</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="caldaSym" viewBox="0 0 1600 150" preserveAspectRatio="none"><rect width="1600" height="44"/><rect x="90" width="70" height="130" rx="35"/><rect x="300" width="52" height="86" rx="26"/><rect x="520" width="80" height="146" rx="40"/><rect x="760" width="48" height="76" rx="24"/><rect x="960" width="72" height="120" rx="36"/><rect x="1190" width="56" height="94" rx="28"/><rect x="1400" width="76" height="136" rx="38"/></symbol>
+  </defs>
+</svg>
+
+<main>
+<section id="inicio" data-nav="Início">
+  <svg class="drip" id="heroDrip" viewBox="0 0 1600 150" preserveAspectRatio="none" style="height:20svh;fill:var(--rosa)" aria-hidden="true"><rect width="1600" height="44"/><rect x="90" width="70" height="130" rx="35"/><rect x="300" width="52" height="86" rx="26"/><rect x="520" width="80" height="146" rx="40"/><rect x="760" width="48" height="76" rx="24"/><rect x="960" width="72" height="120" rx="36"/><rect x="1190" width="56" height="94" rx="28"/><rect x="1400" width="76" height="136" rx="38"/></svg>
+  <div>
+    <img class="logo" id="heroLogo" src="img/original-hd.png" alt="Ice Polar Sorvetes">
+    <h1 class="t split-ch" id="heroTitle">Identidade visual</h1>
+    <div class="sub" id="heroSub">Ice Polar Sorvetes · São Carlos · 2026</div>
+  </div>
+  <div class="down" id="heroDown">Role para descobrir ↓</div>
+</section>
+
+<section id="partida" data-nav="Partida">
+  <div class="wrap">
+    <div class="lbl">Ponto de partida</div>
+    <h2 class="t split" style="margin-top:12px">Uma sorveteria que a cidade já ama.</h2>
+    <div class="grid2">
+      <div class="hoje rv"><img src="img/hoje.jpg" alt="Embalagens atuais da Ice Polar"><span class="tag">Hoje</span></div>
+      <div>
+        <div class="lbl" style="margin-bottom:12px">O que ouvimos</div>
+        <div class="cards">
+          <div class="card rv"><b>Família</b><p>Dez anos de história, pai e filhos tocando juntos. A marca é legado.</p></div>
+          <div class="card rv"><b>Qualidade</b><p>O produto se vende sozinho. A marca não pode parecer de preço baixo.</p></div>
+          <div class="card rv"><b>São Carlos</b><p>Dez lojas, quase todas na cidade. Orgulho de ser daqui.</p></div>
+          <div class="card rv"><b>Padrão</b><p>Crescer exige uma cara só, igual em todas as lojas e embalagens.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="conceito" data-nav="Conceito">
+  <div class="pin"><div class="t words" id="words" aria-label="Uma marca que dá vontade de tomar sorvete.">Uma marca que dá vontade de tomar sorvete.</div></div>
+</section>
+
+<section id="cores" data-nav="Cores">
+  <div class="wrap">
+    <div class="head">
+      <div><div class="lbl">Paleta</div><h2 class="t" style="margin-top:10px">Cores que dão vontade de tomar sorvete.</h2></div>
+      <div><p>Cinco cores tiradas do próprio balcão: chiclete, menta, baunilha, chocolate e caramelo. Nada de azul gelado, que é o clichê do setor.</p><div class="phint">Passe o mouse em cada cor pra ver onde ela entra.</div></div>
+    </div>
+    <div class="pal" id="pal"></div>
+  </div>
+</section>
+
+<section id="tipo" data-nav="Tipografia">
+  <div class="wrap"><div class="lbl">Tipografia</div></div>
+  <div class="t rail a" id="rail1">Baloo 2 · Baloo 2 · Baloo 2 · Baloo 2</div>
+  <div class="rail b" id="rail2">Nunito · Aa Bb Cc 123 · Nunito · Aa Bb</div>
+  <div class="wrap">
+    <div class="tp">
+      <div class="tp-top">
+        <div class="tcard pair rv">
+          <div class="pairT"><span class="t">Ice Polar</span> <span class="nu">Sorvetes</span></div>
+          <div class="pairI">
+            <div><b>Baloo 2 · ExtraBold</b><span>Títulos. Redondinha e alegre como o urso.</span></div>
+            <div><b>Nunito · Regular</b><span>Texto. Leve e fácil de ler em qualquer tela.</span></div>
+          </div>
+        </div>
+        <div class="tcard aaC rv">
+          <div class="aa" id="aa" aria-hidden="true">Aa</div>
+          <div class="wts" id="wts" role="group" aria-label="Pesos da Baloo 2"></div>
+        </div>
+      </div>
+      <div class="tcard gl rv">
+        <div class="glHead"><b>Passe o mouse nas letras</b><div class="fsw" id="fsw" role="group" aria-label="Fonte"><button type="button" class="on" data-f="'Baloo 2'">Baloo 2</button><button type="button" data-f="Nunito">Nunito</button></div></div>
+        <div class="glBody">
+          <div class="glg" id="grid"></div>
+          <div class="big" id="big" aria-live="polite">g</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="logo" data-nav="Logo">
+  <div class="pin">
+    <h2 class="t">A mesma marca, pronta pra qualquer tamanho.</h2>
+    <div class="stage">
+      <div class="layer a"><img id="oA" src="img/original-hd.png" alt="Logo atual"><img id="oB" src="img/badge.svg" alt="Logo otimizada" style="opacity:0"></div>
+      <div class="layer b" id="oC" style="opacity:0">
+        <figure><img src="img/badge.svg" alt="Badge" style="width:min(26vw,190px)">Badge</figure>
+        <figure><div class="hz"><img src="img/horiz.svg" alt="Horizontal" style="width:min(40vw,300px)"></div>Horizontal</figure>
+        <figure><img src="img/icone.svg" alt="Ícone" style="width:min(22vw,160px)">Ícone</figure>
+      </div>
+    </div>
+    <div class="cap" id="oCap">Logo atual</div>
+  </div>
+</section>
+
+<section id="tamanho" data-nav="Tamanho">
+  <div class="pin">
+    <div class="lbl">Por que otimizar · role para diminuir</div>
+    <div class="row"><div><b>Logo atual</b><div class="px" id="px1">180 px</div></div><div class="box"><img id="s1" src="img/urso-atual.png" alt="Logo atual diminuindo" style="width:180px"></div></div>
+    <div class="row"><div><b>Ícone otimizado</b><div class="px" id="px2">180 px</div></div><div class="box"><img id="s2" src="img/icone-c.svg" alt="Ícone diminuindo" style="width:180px"></div></div>
+    <p id="tamMsg" style="font-weight:700;max-width:640px">Pequena, a logo atual vira um borrão. O ícone continua sendo o urso da Ice Polar até 16 px.</p>
+  </div>
+</section>
+
+<section id="embalagens" data-nav="Embalagens">
+  <div class="pin">
+    <div class="head"><div class="lbl" style="color:var(--baun)">Embalagens · picolé</div><h2 class="t h2" style="margin-top:8px">A cor vem do sabor.</h2></div>
+    <div class="track" id="track">
+      <figure class="pk" style="margin:0"><img src="img/goiaba.jpg" alt="Embalagem Goiaba"><b>Goiaba</b><span>Saquinho rosa · calda baunilha · nome baunilha</span></figure>
+      <figure class="pk" style="margin:0"><img src="img/milho.jpg" alt="Embalagem Milho Verde"><b>Milho Verde</b><span>Saquinho amarelo · calda baunilha · nome chocolate</span></figure>
+      <figure class="pk" style="margin:0"><img src="img/coco.jpg" alt="Embalagem Coco Branco"><b>Coco Branco</b><span>Saquinho menta · calda branca · nome chocolate</span></figure>
+      <figure class="pk" style="margin:0"><img src="img/chocolate.jpg" alt="Embalagem Chocolate"><b>Chocolate</b><span>Saquinho chocolate · calda rosa · nome baunilha</span></figure>
+      <div class="pk rules"><div class="t" style="font-size:34px;margin-bottom:14px">O sistema</div><ol>
+        <li><b>Calda no topo.</b> Igual em todos, muda só a cor.</li>
+        <li><b>Badge e selo</b> embaixo da calda, lado a lado.</li>
+        <li><b>Nome na vertical</b> em Baloo 2, com sombra chapada.</li>
+        <li><b>Ilustração do sabor</b> à esquerda, com confetes.</li>
+        <li><b>São Carlos</b> na faixa da direita, tom sobre tom.</li>
+        <li><b>Contraste:</b> fundo forte, nome baunilha; fundo claro, nome chocolate.</li>
+      </ol></div>
+    </div>
+  </div>
+</section>
+
+<section id="saocarlos" data-nav="São Carlos">
+  <div class="wrap">
+    <div class="grid2">
+      <div>
+        <div class="lbl" style="color:#fff">O detalhe que é só daqui</div>
+        <h2 class="t split h2" style="margin-top:10px">São Carlos em cada picolé.</h2>
+        <p class="rv" style="margin-top:24px;font-size:clamp(17px,2vw,21px);line-height:1.55;max-width:560px">Na lateral de toda embalagem, a silhueta da cidade com a Catedral de São Carlos Borromeu no centro. A cúpula dourada, no marco zero da cidade, é o símbolo que todo são-carlense reconhece.</p>
+      </div>
+      <div class="zoom rv"><img src="img/goiaba.jpg" alt="Embalagem do picolé de goiaba com a silhueta de São Carlos na lateral"></div>
+    </div>
+  </div>
+  <svg class="city" id="city" viewBox="0 0 1600 240" aria-hidden="true">
+    <g fill="#D2306A">
+      <rect class="bd" x="0" y="140" width="90" height="100"/><rect class="bd" x="80" y="90" width="60" height="150"/><rect class="bd" x="130" y="130" width="100" height="110"/><rect class="bd" x="220" y="60" width="44" height="180"/><rect class="bd" x="256" y="150" width="110" height="90"/><rect class="bd" x="356" y="110" width="70" height="130"/><rect class="bd" x="420" y="160" width="90" height="80"/><rect class="bd" x="500" y="100" width="54" height="140"/><rect class="bd" x="548" y="145" width="100" height="95"/>
+      <rect class="bd" x="660" y="170" width="280" height="70"/><path class="bd" d="M660 172 L800 130 L940 172 Z"/><rect class="bd" x="676" y="124" width="24" height="70"/><rect class="bd" x="900" y="124" width="24" height="70"/><rect class="bd" x="740" y="112" width="120" height="30"/>
+      <rect class="bd" x="950" y="115" width="70" height="125"/><rect class="bd" x="1012" y="155" width="110" height="85"/><rect class="bd" x="1115" y="70" width="46" height="170"/><rect class="bd" x="1155" y="135" width="104" height="105"/><rect class="bd" x="1250" y="100" width="64" height="140"/><rect class="bd" x="1308" y="160" width="96" height="80"/><rect class="bd" x="1398" y="80" width="50" height="160"/><rect class="bd" x="1440" y="140" width="160" height="100"/>
+    </g>
+    <g class="dome" fill="#FFD447"><path d="M736 118 C736 70 764 42 800 40 C836 42 864 70 864 118 Z"/><rect x="790" y="20" width="20" height="24" rx="4"/></g>
+  </svg>
+</section>
+
+<section id="imagens" data-nav="Imagens">
+  <div class="pin">
+    <div class="photo" id="win"><picture><source media="(min-aspect-ratio: 1/1)" srcset="img/amb1w.jpg"><img src="img/amb1.jpg" alt="Picolé de goiaba na praça"></picture></div>
+    <div class="copy" id="winCopy"><div class="lbl" style="opacity:.9">Imagens ambientadas</div><div class="t" style="margin-top:8px">A marca na mão<br>de quem compra.</div></div>
+  </div>
+</section>
+<div class="gal">
+  <figure class="rv"><img src="img/amb2.jpg" alt="Balde com os quatro sabores"><b>Os 4 sabores no gelo</b></figure>
+  <figure class="rv"><img src="img/amb3.jpg" alt="Copinho self-service no balcão"><b>Self-service no balcão</b></figure>
+  <figure class="rv"><img src="img/amb4.jpg" alt="Picolé de chocolate no fim de tarde"><b>Fim de tarde no centro</b></figure>
+  <p class="note">Imagens ilustrativas geradas com IA, como referência para a produção de conteúdo.</p>
+</div>
+
+<section id="social" data-nav="Instagram">
+  <div class="wrap" style="text-align:center">
+    <div class="lbl">Aplicação · Instagram</div>
+    <h2 class="t split h2" style="margin-top:10px">O feed com cara de marca.</h2>
+  </div>
+  <div class="phone" id="phone">
+    <div class="ig-top">
+      <div class="av"><img src="img/icone-c.svg" alt="Avatar Ice Polar"></div>
+      <div class="stats"><div><b>248</b>posts</div><div><b>6 mil</b>seguidores</div><div><b>10</b>lojas</div></div>
+    </div>
+    <div class="ig-bio"><b>Sorvetes Ice Polar</b><br>Sorveteria · São Carlos e Itirapina<br>Self-service, picolés e linha zero açúcar 🍦</div>
+    <div class="ig-btns"><span>Seguir</span><span>Mensagem</span></div>
+    <div class="ig-grid">
+      <img src="img/goiaba.jpg" alt=""><img src="img/amb1.jpg" alt=""><img src="img/milho.jpg" alt="">
+      <img src="img/amb3.jpg" alt=""><img src="img/coco.jpg" alt=""><img src="img/amb2.jpg" alt="">
+      <img src="img/chocolate.jpg" alt=""><img src="img/amb4.jpg" alt=""><img src="img/original-hd.png" alt="" style="background:var(--rosa);object-fit:contain;padding:10%">
+    </div>
+  </div>
+  <p style="text-align:center;font-size:13px;opacity:.7;margin-top:16px">Números do perfil ilustrativos.</p>
+</section>
+
+<section id="site" data-nav="Site">
+  <div class="wrap shead">
+    <div class="lbl">Aplicação · Landing page</div>
+    <h2 class="t">O site com a cara da marca.</h2>
+  </div>
+  <div class="stage3">
+    <div class="mrow r1" aria-hidden="true"><span>Ice Polar · Ice Polar · Ice Polar · Ice Polar · </span><span>Ice Polar · Ice Polar · Ice Polar · Ice Polar · </span></div>
+    <div class="mrow r2" aria-hidden="true"><span>Ice Polar · Ice Polar · Ice Polar · Ice Polar · </span><span>Ice Polar · Ice Polar · Ice Polar · Ice Polar · </span></div>
+    <div class="mrow r3" aria-hidden="true"><span>Ice Polar · Ice Polar · Ice Polar · Ice Polar · </span><span>Ice Polar · Ice Polar · Ice Polar · Ice Polar · </span></div>
+    <a class="tablet" id="tablet" href="#" data-lp aria-label="Abrir a landing page da Ice Polar">
+      <span class="cam" aria-hidden="true"></span>
+      <img src="img/lp-hero.webp" alt="Abertura da landing page da Ice Polar no tablet">
+    </a>
+  </div>
+  <div class="wrap scta">
+    <a class="lpbtn" href="#" data-lp>Acessar a landing page <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<section id="fim" data-nav="Fim">
+  <div>
+    <img src="img/original-hd.png" alt="Ice Polar Sorvetes">
+    <div class="t split-ch" id="fimTitle">Obrigado.</div>
+    <p style="font-weight:700;margin-top:14px">Identidade visual · Ice Polar Sorvetes · 2026</p>
+  </div>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const MOTION = !reduce && window.gsap && window.ScrollTrigger;
+
+/* paleta */
+const C = [
+ {nm:'Rosa Chiclete',bg:'#F0457E',ink:'#fff',hex:'#F0457E',g:1.4,papel:'Fundo e destaque',pq:'A cor que São Carlos já reconhece nas fachadas e no carrinho. Doce e alegre, tem cara de sorvete.',onde:'Posts e KVs, tampas dos potes, botões. Texto branco só em títulos grandes.'},
+ {nm:'Menta',bg:'#8FDCCB',ink:'#5A2E1B',hex:'#8FDCCB',g:1.4,papel:'Fundo e apoio',pq:'A turquesa das lojas, mais cremosa. Refresca e equilibra o rosa.',onde:'Fundos, faixas e embalagens. O texto sobre ela é sempre chocolate.'},
+ {nm:'Baunilha',bg:'#FFFFFF',ink:'#5A2E1B',hex:'#FFF3E1',g:1,papel:'Fundo',pq:'Um claro quente, que lembra creme, no lugar do branco frio.',onde:'Fundo da LP, do feed e das embalagens. O respiro entre as cores fortes.'},
+ {nm:'Chocolate',bg:'#5A2E1B',ink:'#FFF3E1',hex:'#5A2E1B',g:1,papel:'Texto e fundo escuro',pq:'Substitui o verde-escuro: um escuro que dá vontade de comer.',onde:'Todo texto, a logo e fundos escuros que fazem o produto saltar.'},
+ {nm:'Caramelo',bg:'#E9A24B',ink:'#5A2E1B',hex:'#E9A24B',g:.8,papel:'Só destaque',pq:'O toque de calor que chama o olho na hora certa.',onde:'Selos, preço e oferta. Nunca como fundo inteiro.'}
+];
+const pal = $('#pal');
+pal.innerHTML = C.map(c => `<div tabindex="0" class="${c.bg==='#FFFFFF'?'lt':''}" style="background:${c.bg};color:${c.ink}"><div class="t nm">${c.nm}</div><div class="hex"><span>${c.hex}</span><button type="button" data-hex="${c.hex}">Copiar</button></div><div class="why"><div class="papel">${c.papel}</div><p><b>Por que</b>${c.pq}</p><p><b>Onde entra</b>${c.onde}</p></div></div>`).join('');
+const cols = [...pal.children];
+const openCol = el => { cols.forEach(x => x.classList.toggle('on', x === el)); pal.classList.toggle('has-on', !!el); };
+const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+cols.forEach(el => {
+  if (fine) el.addEventListener('mouseenter', () => openCol(el));
+  el.addEventListener('focus', () => openCol(el));
+  el.addEventListener('click', e => { if (!fine && !e.target.closest('button')) openCol(el.classList.contains('on') ? null : el); });
+});
+if (fine) pal.addEventListener('mouseleave', () => openCol(null));
+pal.addEventListener('click', async e => {
+  const b = e.target.closest('button[data-hex]'); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.hex); b.textContent = 'Copiado'; } catch (err) { b.textContent = b.dataset.hex; }
+  setTimeout(() => b.textContent = 'Copiar', 1400);
+});
+
+
+/* link da landing page: preencher quando estiver no ar */
+const LP_URL = '/site/';
+$$('[data-lp]').forEach(a => { if (LP_URL) { a.href = LP_URL; } else a.addEventListener('click', e => { e.preventDefault(); const b = $('.lpbtn'); const t = b.innerHTML; b.textContent = 'Link em breve'; setTimeout(() => b.innerHTML = t, 1600); }); });
+/* testador */
+/* tipografia: pesos automáticos + mapa de letras */
+const WTS = [[400,'Regular'],[500,'Medium'],[600,'SemiBold'],[700,'Bold'],[800,'ExtraBold']];
+const aa = $('#aa'), wts = $('#wts');
+wts.innerHTML = WTS.map(([w, n]) => `<button type="button" data-w="${w}">${n}</button>`).join('');
+let wi = 0, wPause = 0;
+function setW(i){ wi = i; aa.style.fontWeight = WTS[i][0]; aa.style.color = i >= 3 ? 'var(--rosa)' : 'var(--choc)'; [...wts.children].forEach((b, k) => b.classList.toggle('on', k === i)); }
+setW(0);
+wts.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setW([...wts.children].indexOf(b)); wPause = 3; });
+if (!reduce) setInterval(() => { if (wPause > 0) { wPause--; return; } setW((wi + 1) % WTS.length); }, 1400);
+const CH = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', 'Á','Ã','Â','É','Í','Ó','Õ','Ç','&','!','?','R$'];
+const grid = $('#grid'), big = $('#big');
+grid.innerHTML = CH.map(c => `<button type="button" aria-label="${c}">${c}</button>`).join('');
+function pick(b){ [...grid.children].forEach(x => x.classList.toggle('on', x === b)); big.textContent = b.textContent; if (window.gsap && !reduce) gsap.fromTo(big, { scale: .92 }, { scale: 1, duration: .45, ease: 'back.out(3)' }); }
+grid.addEventListener('mouseover', e => { const b = e.target.closest('button'); if (b && !b.classList.contains('on')) pick(b); });
+grid.addEventListener('focusin', e => { const b = e.target.closest('button'); if (b) pick(b); });
+grid.addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(b); });
+pick(grid.children[CH.indexOf('g')]);
+const glBody = $('.glBody'); glBody.style.fontFamily = "'Baloo 2',sans-serif";
+$('#fsw').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; [...$('#fsw').children].forEach(x => x.classList.toggle('on', x === b)); glBody.style.fontFamily = b.dataset.f + ',sans-serif'; });
+
+/* palavras e letras */
+function splitWords(el) {
+  const txt = el.textContent; el.setAttribute('aria-label', txt);
+  el.innerHTML = txt.split(' ').map(w => `<span class="w" aria-hidden="true"><span>${w}</span></span>`).join(' ');
+}
+function splitChars(el) {
+  const txt = el.textContent; el.setAttribute('aria-label', txt);
+  el.innerHTML = txt.split(' ').map(word => `<span style="white-space:nowrap;display:inline-block">${[...word].map(ch => `<span class="w" aria-hidden="true"><span class="ch">${ch}</span></span>`).join('')}</span>`).join(' ');
+}
+$$('.split').forEach(splitWords);
+$$('.split-ch').forEach(splitChars);
+const wordsEl = $('#words');
+wordsEl.innerHTML = wordsEl.textContent.split(' ').map(w => `<span aria-hidden="true">${w}</span>`).join(' ');
+
+/* navegação */
+const secs = $$('main > section');
+$('#links').innerHTML = secs.map((s, i) => `<a href="#${s.id}" data-i="${i}">${s.dataset.nav}</a>`).join('');
+const links = $$('#links a');
+let lenis = null;
+function goTo(el) {
+  if (lenis) lenis.scrollTo(el, { duration: 1.2, offset: 0 }); else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+}
+$('#links').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); goTo(secs[+a.dataset.i]); });
+function current() {
+  const y = scrollY + innerHeight * 0.4; let k = 0;
+  secs.forEach((s, i) => { if (s.offsetTop <= y) k = i; });
+  return k;
+}
+let lastK = -1;
+function updateNav() {
+  const k = current();
+  if (k !== lastK) {
+    lastK = k;
+    links.forEach((a, i) => a.classList.toggle('on', i === k));
+    links[k].scrollIntoView({ block: 'nearest', inline: 'center' });
+    $('#count').textContent = String(k + 1).padStart(2, '0') + ' / ' + String(secs.length).padStart(2, '0');
+  }
+  const h = document.documentElement.scrollHeight - innerHeight;
+  $('#bar').style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`;
+}
+addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea')) return;
+  const next = ['ArrowDown','ArrowRight','PageDown'].includes(e.key), prev = ['ArrowUp','ArrowLeft','PageUp'].includes(e.key);
+  if (!next && !prev) return;
+  e.preventDefault();
+  const k = current();
+  const t = secs[Math.max(0, Math.min(secs.length - 1, k + (next ? 1 : -1)))];
+  goTo(t);
+});
+
+if (!MOTION) {
+  $$('.pal .why').forEach(w => w.style.opacity = 1);
+  $('#oC').style.opacity = 1;
+  addEventListener('scroll', updateNav, { passive: true }); updateNav();
+} else {
+  gsap.registerPlugin(ScrollTrigger);
+  if (window.Lenis) {
+    lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+    document.documentElement.classList.add('lenis');
+    lenis.on('scroll', () => { ScrollTrigger.update(); updateNav(); });
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  } else addEventListener('scroll', updateNav, { passive: true });
+  updateNav();
+
+  /* abertura */
+  gsap.timeline({ delay: .15 })
+    .from('#heroDrip rect', { scaleY: 0, duration: 1.1, ease: 'power3.out', stagger: .05 })
+    .from('#heroLogo', { scale: .55, rotate: -14, opacity: 0, duration: 1, ease: 'back.out(1.6)' }, .25)
+    .from('#heroTitle .ch', { yPercent: 115, rotate: 8, duration: 1, ease: 'expo.out', stagger: .04 }, .7)
+    .from(['#heroSub', '#heroDown'], { opacity: 0, y: 14, duration: .6, stagger: .1 }, 1.2);
+  gsap.to('#heroLogo', { yPercent: -18, scale: .9, ease: 'none', scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true } });
+  gsap.to('#heroDrip', { scaleY: 1.8, transformOrigin: 'top', ease: 'none', scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true } });
+
+  /* títulos por palavra e blocos */
+  $$('.split').forEach(el => gsap.from(el.querySelectorAll('.w > span'), { yPercent: 110, duration: .9, ease: 'expo.out', stagger: .07, scrollTrigger: { trigger: el, start: 'top 85%' } }));
+  $$('.rv').filter(el => !el.closest('.gal')).forEach(el => gsap.from(el, { y: 50, opacity: 0, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 88%' } }));
+
+  /* conceito: palavras acendem */
+  gsap.to('#words span', { opacity: 1, stagger: .5, ease: 'none', scrollTrigger: { trigger: '#conceito', pin: '#conceito .pin', start: 'top top', end: '+=160%', scrub: .6 } });
+
+  /* cores: entram em sequência */
+  gsap.from(cols, { y: 60, opacity: 0, stagger: .08, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '#pal', start: 'top 85%' } });
+
+  /* tipografia */
+  gsap.fromTo('#rail1', { xPercent: 5 }, { xPercent: -45, ease: 'none', scrollTrigger: { trigger: '#tipo', start: 'top bottom', end: 'bottom top', scrub: true } });
+  gsap.fromTo('#rail2', { xPercent: -45 }, { xPercent: 5, ease: 'none', scrollTrigger: { trigger: '#tipo', start: 'top bottom', end: 'bottom top', scrub: true } });
+
+
+  /* logo otimizada */
+  const lt = gsap.timeline()
+    .to('#oA', { opacity: 0, scale: .9, duration: 1 })
+    .fromTo('#oB', { opacity: 0, scale: .8, rotate: -10 }, { opacity: 1, scale: 1, rotate: 0, duration: 1 }, '<')
+    .call(() => { $('#oCap').textContent = 'Versão otimizada: mesmo urso, traço limpo'; }, null, .6)
+    .to({}, { duration: .6 })
+    .to('#oB', { opacity: 0, scale: .7, duration: .8 })
+    .fromTo('#oC figure', { opacity: 0, y: 60 }, { opacity: 1, y: 0, stagger: .2, duration: .9 }, '<.2')
+    .set('#oC', { opacity: 1 }, '<')
+    .call(() => { $('#oCap').textContent = 'Três versões: badge, horizontal e ícone'; }, null, '<.3');
+  lt.eventCallback('onUpdate', () => { const p = lt.progress(); $('#oCap').textContent = p > .62 ? 'Três versões: badge, horizontal e ícone' : p > .2 ? 'Versão otimizada: mesmo urso, traço limpo' : 'Logo atual'; });
+  ScrollTrigger.create({ trigger: '#logo', pin: '#logo .pin', start: 'top top', end: '+=260%', scrub: .7, animation: lt });
+
+  /* tamanho */
+  const sz = { v: 180 };
+  const tt = gsap.timeline().to(sz, { v: 16, ease: 'power1.in', onUpdate: () => {
+    const s = Math.round(sz.v); $('#s1').style.width = s + 'px'; $('#s2').style.width = s + 'px';
+    $('#px1').textContent = s + ' px'; $('#px2').textContent = s + ' px'; } }).from('#tamMsg', { opacity: 0, y: 20, duration: .3 }, '>-0.15');
+  ScrollTrigger.create({ trigger: '#tamanho', pin: '#tamanho .pin', start: 'top top', end: '+=170%', scrub: .6, animation: tt });
+
+  /* embalagens: trilho horizontal */
+  const track = $('#track');
+  const dist = () => Math.max(0, track.scrollWidth - innerWidth);
+  const et = gsap.timeline().to(track, { x: () => -dist(), ease: 'none' });
+  ScrollTrigger.create({ trigger: '#embalagens', pin: '#embalagens .pin', start: 'top top', end: () => '+=' + (dist() + innerHeight * .4), scrub: .8, animation: et, invalidateOnRefresh: true });
+  gsap.from('#track .pk', { y: 80, opacity: 0, stagger: .12, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: '#embalagens', start: 'top 70%' } });
+
+  /* imagens: a calda vira janela e revela a foto */
+  function dripPoly(h) {
+    // h = 0..1.2 — altura da calda; os pingos descem mais que a faixa
+    const drips = [[.06,.05,1.0],[.2,.04,.7],[.36,.06,1.15],[.52,.035,.6],[.66,.05,.95],[.82,.04,.75],[.94,.04,1.05]];
+    const base = h * 0.75, pts = ['0% 0%', '100% 0%', `100% ${base*100}%`];
+    for (let i = drips.length - 1; i >= 0; i--) {
+      const [cx, hw, len] = drips[i], tip = Math.min(1.3, base + h * 0.25 * len);
+      const L = (cx - hw) * 100, R = (cx + hw) * 100, T = tip * 100, B = base * 100;
+      pts.push(`${R}% ${B}%`, `${R}% ${T - hw*40}%`, `${(cx + hw*.7)*100}% ${T - hw*12}%`, `${cx*100}% ${T}%`, `${(cx - hw*.7)*100}% ${T - hw*12}%`, `${L}% ${T - hw*40}%`, `${L}% ${B}%`);
+    }
+    pts.push(`0% ${base*100}%`);
+    return `polygon(${pts.join(',')})`;
+  }
+  const win = $('#win'), wp = { h: 0 };
+  win.style.clipPath = dripPoly(0);
+  const it = gsap.timeline()
+    .to(wp, { h: 1.75, ease: 'power1.inOut', duration: 1, onUpdate: () => { win.style.clipPath = dripPoly(wp.h); } })
+    .from('#win img', { scale: 1.25, ease: 'none', duration: 1 }, 0)
+    .from('#winCopy', { opacity: 0, y: 40, duration: .35 }, .7);
+  ScrollTrigger.create({ trigger: '#imagens', pin: '#imagens .pin', start: 'top top', end: '+=200%', scrub: .7, animation: it });
+  $$('.gal img').forEach(img => gsap.fromTo(img, { clipPath: 'inset(100% 0 0 0 round 18px)' }, { clipPath: 'inset(0% 0 0 0 round 18px)', duration: 1.1, ease: 'power3.inOut', scrollTrigger: { trigger: img, start: 'top 85%' } }));
+  /* galeria: 1ª e 3ª descem, a do meio sobe, conforme o scroll */
+  gsap.matchMedia().add('(min-width: 900px)', () => {
+    $$('.gal figure.rv').forEach((f, i) => {
+      const down = i !== 1;
+      gsap.fromTo(f, { y: down ? -90 : 90 }, { y: down ? 90 : -90, ease: 'none', scrollTrigger: { trigger: '.gal', start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+  });
+
+  /* instagram */
+  gsap.from('#phone', { y: 160, rotate: 4, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#social', start: 'top 80%', end: 'top 10%', scrub: true } });
+  gsap.from('.ig-grid img', { scale: .6, opacity: 0, stagger: .06, duration: .6, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.ig-grid', start: 'top 85%' } });
+
+  /* fim */
+  /* site: Ice Polar passando atrás do tablet, cada linha num sentido */
+  [['.mrow.r1', -1, 34], ['.mrow.r2', 1, 40], ['.mrow.r3', -1, 30]].forEach(([sel, dir, dur]) => {
+    const el = $(sel);
+    const tw = gsap.fromTo(el, { xPercent: dir < 0 ? 0 : -50 }, { xPercent: dir < 0 ? -50 : 0, duration: dur, ease: 'none', repeat: -1 });
+    ScrollTrigger.create({ trigger: '#site', start: 'top bottom', end: 'bottom top', onUpdate: s => { const v = Math.min(Math.abs(s.getVelocity()) / 250, 5); gsap.to(tw, { timeScale: 1 + v, duration: .25, overwrite: true }); gsap.to(tw, { timeScale: 1, duration: 1.2, delay: .25 }); } });
+  });
+  gsap.fromTo('#tablet', { y: 160, rotateX: 22, scale: .84, opacity: .35, transformPerspective: 1400, transformOrigin: '50% 100%' }, { y: 0, rotateX: 0, scale: 1, opacity: 1, ease: 'power2.out', force3D: true, scrollTrigger: { trigger: '.stage3', start: 'top bottom', end: 'top 20%', scrub: 1.4 } });
+  gsap.from('.shead > *', { y: 40, opacity: 0, stagger: .1, duration: .8, ease: 'power3.out', scrollTrigger: { trigger: '#site', start: 'top 75%' } });
+  gsap.from('.lpbtn', { y: 30, opacity: 0, scale: .9, duration: .7, ease: 'back.out(2)', clearProps: 'transform', scrollTrigger: { trigger: '.scta', start: 'top 92%' } });
+  gsap.from('#fimTitle .ch', { yPercent: 115, rotate: 8, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: .055, scrollTrigger: { trigger: '#fim', start: 'top 60%' } });
+  gsap.from('#fim img', { scale: .6, opacity: 0, rotate: -12, duration: 1, ease: 'back.out(1.6)', scrollTrigger: { trigger: '#fim', start: 'top 65%' } });
+
+  addEventListener('load', () => ScrollTrigger.refresh());
+}
+}
+</script>
+</body>
+</html>
