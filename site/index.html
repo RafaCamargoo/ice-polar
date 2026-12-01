@@ -7,6 +7,7 @@
 <meta name="description" content="Sorvetes Ice Polar: fábrica própria em São Carlos desde 2008 e 10 lojas em São Carlos e Itirapina. Encontre a loja mais próxima ou peça agora.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--rosa:#F0457E;--rosad:#D2306A;--menta:#8FDCCB;--mentad:#6CC9B5;--baun:#FFF3E1;--choc:#5A2E1B;--cara:#E9A24B;--rosac:#F7A8C2;color-scheme:light}
@@ -145,22 +146,33 @@ header.hide{transform:translateY(-100%)}
 .lj .sub{font-size:18px;margin-top:14px;max-width:460px}
 .near{margin-top:26px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .near small{font-size:13px;font-weight:700;opacity:.7}
-.map{position:relative;border-radius:28px;background:var(--menta);aspect-ratio:1/1;overflow:hidden}
-.map svg.roads{position:absolute;inset:0;width:100%;height:100%}
-.pin{position:absolute;width:34px;height:34px;translate:-50% -100%;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
-.pin svg{width:100%;height:100%;filter:drop-shadow(0 4px 6px rgba(90,46,27,.3))}
-.pin.on{transform:scale(1.45);z-index:3}
-.pin.you{width:22px;height:22px;translate:-50% -50%}
-.pin.you::after{content:'';position:absolute;inset:-14px;border-radius:50%;border:3px solid var(--choc);animation:ping 1.6s infinite}
+.mapw{position:relative;margin-top:26px}
+.map{position:relative;border-radius:28px;background:#f3ece2;aspect-ratio:1/1;overflow:hidden;z-index:1;box-shadow:0 20px 50px rgba(90,46,27,.15)}
+.map .leaflet-tile-pane{filter:saturate(.9) sepia(.08)}
+.map .leaflet-control-zoom{border:0!important;box-shadow:0 6px 16px rgba(90,46,27,.2)!important;border-radius:14px;overflow:hidden}
+.map .leaflet-control-zoom a{width:38px!important;height:38px!important;line-height:38px!important;color:var(--choc)!important;font-weight:800}
+.map .leaflet-control-attribution{font-size:10px;background:rgba(255,243,225,.85)!important}
+.mk{position:relative;width:38px;height:46px;transition:transform .3s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 100%}
+.mk svg{width:100%;height:100%;filter:drop-shadow(0 4px 6px rgba(90,46,27,.35))}
+.mk.on{transform:scale(1.35)}
+.you{width:20px;height:20px;border-radius:50%;background:var(--choc);border:3px solid #fff;position:relative}
+.you::after{content:'';position:absolute;inset:-12px;border-radius:50%;border:3px solid var(--choc);animation:ping 1.6s infinite}
 @keyframes ping{from{opacity:.8;transform:scale(.4)}to{opacity:0;transform:scale(1.4)}}
-.map .city{position:absolute;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:15px;background:var(--baun);border-radius:99px;padding:4px 12px}
-.map .itira{position:absolute;right:14px;bottom:14px;background:#fff;border-radius:18px;padding:12px 14px;font-weight:800;font-size:13px;display:flex;align-items:center;gap:10px}
+.map .leaflet-popup-content-wrapper{border-radius:18px;background:var(--baun);color:var(--choc);box-shadow:0 12px 30px rgba(90,46,27,.25)}
+.map .leaflet-popup-tip{background:var(--baun)}
+.map .leaflet-popup-content{margin:14px 16px;font-family:Nunito,sans-serif;font-size:14px;line-height:1.4}
+.pp b{font-family:'Baloo 2',sans-serif;font-size:19px;display:block;line-height:1.1}
+.pp .bt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pp .bt a{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:99px;font-weight:800;font-size:13px;color:#fff!important;background:var(--rosa);text-decoration:none}
+.pp .bt a.g{background:#fff;color:var(--choc)!important;border:1.5px solid #5A2E1B33}
+.itira{position:absolute;right:14px;bottom:14px;z-index:5;background:#fff;border-radius:99px;padding:0 16px;min-height:42px;font-weight:800;font-size:13px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 16px rgba(90,46,27,.2);cursor:pointer;color:var(--choc)}
 .list{display:grid;gap:10px;margin-top:6px}
 .st{background:#fff;border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;transition:translate .3s,box-shadow .3s;cursor:pointer}
 .st:hover,.st.on{translate:6px 0;box-shadow:-6px 0 0 var(--rosa)}
 .st .n{width:38px;height:38px;border-radius:50%;background:var(--rosa);color:#fff;display:grid;place-items:center;font-weight:800;font-family:'Baloo 2',sans-serif;font-size:18px}
 .st b{display:block;font-size:16px}
 .st span{font-size:14px;opacity:.75}
+.st .gm{display:block;font-size:14px;opacity:.75;text-decoration:underline;text-underline-offset:3px}
 .st .d{font-weight:800;font-size:13px;color:var(--rosad);display:block}
 .st a.r{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--choc);color:var(--baun)}
 .st a.r svg{width:18px;height:18px}
@@ -322,15 +334,14 @@ footer{background:var(--choc);color:var(--baun);border-top:1px solid rgba(255,24
     <div class="left">
       <div class="lbl">Nossas lojas</div>
       <h2 class="t" style="margin-top:10px">Tem Ice Polar pertinho de você.</h2>
-      <p class="sub">9 lojas em São Carlos e 1 em Itirapina. Toque no botão e a gente mostra a mais próxima, com a rota pronta.</p>
+      <p class="sub">9 lojas em São Carlos e 1 em Itirapina. Toque no botão e a gente mostra a mais próxima, com a rota pronta. Ou toque numa loja da lista pra vê-la no mapa.</p>
       <div class="near">
         <button class="btn b-rosa" id="nearBtn" type="button"><svg><use href="#i-pin"/></svg>Encontrar a loja mais próxima</button>
         <small id="nearMsg">Usamos sua localização só pra calcular a distância.</small>
       </div>
-      <div class="map" id="map" style="margin-top:26px">
-        <svg class="roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-linecap="round" opacity=".7"><path d="M-5 38 C20 40 40 30 105 34" stroke-width="2.4"/><path d="M30 -5 C34 30 40 60 36 105" stroke-width="2.4"/><path d="M-5 70 C30 66 60 76 105 68" stroke-width="1.6"/><path d="M66 -5 C62 30 70 70 64 105" stroke-width="1.6"/><path d="M10 10 L90 90" stroke-width="1"/><path d="M90 12 L14 88" stroke-width="1"/></g><circle cx="50" cy="48" r="30" fill="#fff" opacity=".18"/></svg>
-        <span class="city" style="left:14px;top:14px">São Carlos</span>
-        <div class="itira"><svg width="18" height="18" style="color:var(--rosa)"><use href="#i-pin"/></svg>Itirapina · a 30 km</div>
+      <div class="mapw">
+        <div class="map" id="map" role="region" aria-label="Mapa das lojas Ice Polar"></div>
+        <button type="button" class="itira" id="itiraBtn"><svg width="18" height="18" style="color:var(--rosa)"><use href="#i-pin"/></svg><span>Ver Itirapina</span></button>
       </div>
     </div>
     <div>
@@ -399,6 +410,7 @@ footer{background:var(--choc);color:var(--baun);border-top:1px solid rgba(255,24
 <a class="wa" href="#" data-link="whatsapp" aria-label="Falar no WhatsApp"><svg><use href="#i-wa"/></svg></a>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
@@ -406,23 +418,23 @@ footer{background:var(--choc);color:var(--baun);border-top:1px solid rgba(255,24
 /* ===== LINKS: preencher quando o cliente enviar ===== */
 const LINKS = {
   whatsapp: '',   // ex.: 'https://wa.me/5516999999999?text=Oi!%20Quero%20fazer%20um%20pedido'
-  ifood: '',
-  noventa: '',
+  ifood: 'https://www.ifood.com.br/delivery/sao-carlos-sp/ice-polar---vila-nery-vila-vista-alegre/bdf49873-aa03-4711-95a1-26fee19c9b2f',
+  noventa: 'https://oia.99app.com/dlp9/2U0Uat',
   cardapio: '',   // quando o cardápio digital existir
   google: ''
 };
-/* ===== LOJAS: endereços e coordenadas de EXEMPLO, trocar pelos reais ===== */
+/* ===== LOJAS: perfis do Google Meu Negócio (fonte: apresentação semana 3) ===== */
 const LOJAS = [
-  { nome:'Ice Polar Centro',        end:'Endereço a confirmar · Centro, São Carlos', lat:-22.0175, lng:-47.8909 },
-  { nome:'Ice Polar Vila Nery',     end:'Endereço a confirmar · Vila Nery, São Carlos', lat:-22.0230, lng:-47.8780 },
-  { nome:'Ice Polar Santa Felícia', end:'Endereço a confirmar · Santa Felícia, São Carlos', lat:-21.9930, lng:-47.9150 },
-  { nome:'Ice Polar Cidade Aracy',  end:'Endereço a confirmar · Cidade Aracy, São Carlos', lat:-22.0590, lng:-47.9050 },
-  { nome:'Ice Polar Vila Prado',    end:'Endereço a confirmar · Vila Prado, São Carlos', lat:-22.0330, lng:-47.9020 },
-  { nome:'Ice Polar Jardim Bethânia', end:'Endereço a confirmar · Jd. Bethânia, São Carlos', lat:-22.0080, lng:-47.8830 },
-  { nome:'Ice Polar Planalto Paraíso', end:'Endereço a confirmar · Planalto Paraíso, São Carlos', lat:-22.0040, lng:-47.8700 },
-  { nome:'Ice Polar Santa Paula',   end:'Endereço a confirmar · Santa Paula, São Carlos', lat:-22.0260, lng:-47.8960 },
-  { nome:'Ice Polar Jardim Paulistano', end:'Endereço a confirmar · Jd. Paulistano, São Carlos', lat:-22.0130, lng:-47.9010 },
-  { nome:'Ice Polar Itirapina',     end:'Endereço a confirmar · Centro, Itirapina', lat:-22.2527, lng:-47.8228 }
+  { nome:'Ice Polar Vila Nery', cidade:'São Carlos', lat:-22.0104272, lng:-47.8712554, pid:'ChIJnywielN3uJQRkrlOP7INm4s', q:'Sorveteria+Ice+Polar+Vila Nery', gmn:'https://www.google.com/maps/place/Sorveteria+Ice+Polar+Vila Nery/data=!4m7!3m6!1s0x94b877537a222c9f:0x8b9b0db23f4eb992!8m2!3d-22.0104272!4d-47.8712554!16s%2Fg%2F11g0l3590x!19sChIJnywielN3uJQRkrlOP7INm4s?hl=pt-BR', ifood:'https://www.ifood.com.br/delivery/sao-carlos-sp/ice-polar---vila-nery-vila-vista-alegre/bdf49873-aa03-4711-95a1-26fee19c9b2f' },
+  { nome:'Ice Polar Santa Felícia', cidade:'São Carlos', lat:-22.0022892, lng:-47.9200858, pid:'ChIJa-K9D6dwuJQRDNgWfiL9HJ8', q:'Sorveteria+Ice+Polar+Santa+Felicia', gmn:'https://www.google.com/maps/place/Sorveteria+Ice+Polar+Santa+Felicia/data=!4m7!3m6!1s0x94b870a70fbde26b:0x9f1cfd227e16d80c!8m2!3d-22.0022892!4d-47.9200858!16s%2Fg%2F11ggs25sf0!19sChIJa-K9D6dwuJQRDNgWfiL9HJ8?hl=pt-BR' },
+  { nome:'Ice Polar Larga', cidade:'São Carlos', lat:-22.0260188, lng:-47.8983359, pid:'ChIJb9NnMHF3uJQRMgw00GXhiSs', q:'Sorveteria+Ice+Polar+-+Larga', gmn:'https://www.google.com/maps/place/Sorveteria+Ice+Polar+-+Larga/data=!4m7!3m6!1s0x94b877713067d36f:0x2b89e165d0340c32!8m2!3d-22.0260188!4d-47.8983359!16s%2Fg%2F11mqnnvgm7!19sChIJb9NnMHF3uJQRMgw00GXhiSs?hl=pt-BR' },
+  { nome:'Ice Polar Botafogo', cidade:'São Carlos', lat:-22.0257747, lng:-47.9116797, pid:'ChIJFaBRPv13uJQRAvr4C0ndyIE', q:'Sorveteria+Ice+Polar+-+Botafogo', gmn:'https://www.google.com/maps/place/Sorveteria+Ice+Polar+-+Botafogo/data=!4m7!3m6!1s0x94b877fd3e51a015:0x81c8dd490bf8fa02!8m2!3d-22.0257747!4d-47.9116797!16s%2Fg%2F11s789b628!19sChIJFaBRPv13uJQRAvr4C0ndyIE?hl=pt-BR' },
+  { nome:'Ice Polar Redenção', cidade:'São Carlos', lat:-22.0359565, lng:-47.9069521, pid:'ChIJSccwhwp3uJQRRMi7jFu8pg4', q:'Sorveteria+Ice+Polar+-+Reden%C3%A7%C3%A3o', gmn:'https://www.google.com/maps/place/Sorveteria+Ice+Polar+-+Reden%C3%A7%C3%A3o/data=!4m7!3m6!1s0x94b8770a8730c749:0xea6bc5b8cbbc844!8m2!3d-22.0359565!4d-47.9069521!16s%2Fg%2F11t9_74nkk!19sChIJSccwhwp3uJQRRMi7jFu8pg4?hl=pt-BR' },
+  { nome:'Ice Polar Antenor', cidade:'São Carlos', lat:-22.0532691, lng:-47.9192711, pid:'ChIJ_7k_1YF3uJQR1k5yPZWaPrE', q:'Sorveteria+Ice+Polar+-+Antenor', gmn:'https://www.google.com/maps/place/Sorveteria+Ice+Polar+-+Antenor/data=!4m7!3m6!1s0x94b87781d53fb9ff:0xb13e9a953d724ed6!8m2!3d-22.0532691!4d-47.9192711!16s%2Fg%2F11r_vpcgsq!19sChIJ_7k_1YF3uJQR1k5yPZWaPrE?hl=pt-BR' },
+  { nome:'Ice Polar Tetra', cidade:'São Carlos', lat:-22.0554972, lng:-47.915128, pid:'ChIJAYicLAB3uJQR3dMz3JrnDi8', q:'Sorveteria+Ice+Polar+-+Loja+Tetra', gmn:'https://www.google.com/maps/place/Sorveteria+Ice+Polar+-+Loja+Tetra/data=!4m7!3m6!1s0x94b877002c9c8801:0x2f0ee79adc33d3dd!8m2!3d-22.0554972!4d-47.915128!16s%2Fg%2F11mlyz1m3x!19sChIJAYicLAB3uJQR3dMz3JrnDi8?hl=pt-BR' },
+  { nome:'Ice Polar Golias', cidade:'São Carlos', lat:-22.0570605, lng:-47.906957, pid:'ChIJxzQ_eEx3uJQRfIXt1dgGZ6s', q:'Sorveteria+Ice+Polar+-+Golias', gmn:'https://www.google.com/maps/place/Sorveteria+Ice+Polar+-+Golias/data=!4m7!3m6!1s0x94b8774c783f34c7:0xab6706d8d5ed857c!8m2!3d-22.0570605!4d-47.906957!16s%2Fg%2F11s69ppyzm!19sChIJxzQ_eEx3uJQRfIXt1dgGZ6s?hl=pt-BR' },
+  { nome:'Ice Polar Cidade Aracy', cidade:'São Carlos', lat:-22.0586696, lng:-47.8994791, pid:'ChIJA2zd_bx3uJQRHuj2FQmDeGc', q:'Sorveteria+Ice+Polar+-+Cidade+Aracy', gmn:'https://www.google.com/maps/place/Sorveteria+Ice+Polar+-+Cidade+Aracy/data=!4m7!3m6!1s0x94b877bcfddd6c03:0x6778830915f6e81e!8m2!3d-22.0586696!4d-47.8994791!16s%2Fg%2F11cn5t28w8!19sChIJA2zd_bx3uJQRHuj2FQmDeGc?hl=pt-BR' },
+  { nome:'Ice Polar Itirapina', cidade:'Itirapina', lat:-22.2539733, lng:-47.8213389, pid:'ChIJbf9gtReTx5QR4CGFpsqMk-E', q:'Sorveteria+Ice+Polar+-+Itirapina', gmn:'https://www.google.com/maps/place/Sorveteria+Ice+Polar+-+Itirapina/data=!4m7!3m6!1s0x94c79317b560ff6d:0xe1938ccaa68521e0!8m2!3d-22.2539733!4d-47.8213389!16s%2Fg%2F11zc_fz4bd!19sChIJbf9gtReTx5QR4CGFpsqMk-E?hl=pt-BR' }
 ];
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -473,19 +485,29 @@ $$('.tabs button').forEach(b => b.addEventListener('click', () => {
 }));
 
 /* lojas */
-const map = $('#map'), list = $('#list');
-const SC = LOJAS.filter(l => l.lat > -22.15);
-const box = { la0: Math.max(...SC.map(l => l.lat)) + .008, la1: Math.min(...SC.map(l => l.lat)) - .008, ln0: Math.min(...SC.map(l => l.lng)) - .01, ln1: Math.max(...SC.map(l => l.lng)) + .01 };
-const pos = l => ({ x: 8 + 84 * (l.lng - box.ln0) / (box.ln1 - box.ln0), y: 12 + 74 * (l.lat - box.la0) / (box.la1 - box.la0) });
-function pinSVG(c){ return `<svg viewBox="0 0 24 24" style="color:${c}"><use href="#i-pin"/></svg>`; }
-const route = l => 'https://www.google.com/maps/dir/?api=1&destination=' + l.lat + ',' + l.lng;
-SC.forEach((l, i) => { const p = pos(l); const d = document.createElement('div'); d.className = 'pin'; d.style.left = p.x + '%'; d.style.top = p.y + '%'; d.innerHTML = pinSVG(i % 2 ? '#5A2E1B' : '#F0457E'); d.dataset.i = LOJAS.indexOf(l); map.appendChild(d); });
+const list = $('#list');
+const route = l => 'https://www.google.com/maps/dir/?api=1&destination=' + l.q + '&destination_place_id=' + l.pid;
+const SC = LOJAS.filter(l => l.cidade === 'São Carlos'), ITI = LOJAS.find(l => l.cidade !== 'São Carlos');
+const PIN = c => `<div class="mk"><svg viewBox="0 0 38 46"><path d="M19 1C9 1 1 9 1 19c0 13 18 26 18 26s18-13 18-26C37 9 29 1 19 1Z" fill="${c}" stroke="#fff" stroke-width="2.5"/><circle cx="19" cy="18" r="10.5" fill="#FFF3E1"/><image href="img/icone.svg" x="10" y="9.5" width="18" height="18"/></svg></div>`;
+let LM = null, marks = [], youMk = null;
+const scBounds = () => L.latLngBounds(SC.map(l => [l.lat, l.lng])).pad(.12);
+if (window.L) {
+  LM = L.map('map', { scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false, zoomControl: true, attributionControl: true });
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' }).addTo(LM);
+  LM.fitBounds(scBounds());
+  marks = LOJAS.map((l, i) => L.marker([l.lat, l.lng], { icon: L.divIcon({ html: PIN(i % 2 ? '#5A2E1B' : '#F0457E'), className: '', iconSize: [38, 46], iconAnchor: [19, 45], popupAnchor: [0, -40] }), title: l.nome, riseOnHover: true })
+    .bindPopup(`<div class="pp"><b>${l.nome}</b>${l.cidade} · SP<div class="bt"><a href="${route(l)}" target="_blank" rel="noopener">Como chegar</a><a class="g" href="${l.gmn}" target="_blank" rel="noopener">Ver no Google</a></div></div>`)
+    .addTo(LM));
+  let iti = false;
+  $('#itiraBtn').addEventListener('click', () => { iti = !iti; if (iti) { LM.flyTo([ITI.lat, ITI.lng], 15, { duration: 1.2 }); marks[LOJAS.indexOf(ITI)].openPopup(); } else LM.flyToBounds(scBounds(), { duration: 1.2 }); $('#itiraBtn span').textContent = iti ? 'Ver São Carlos' : 'Ver Itirapina'; });
+  addEventListener('load', () => LM.invalidateSize());
+} else { $('#itiraBtn').hidden = true; }
 function render(order, dist){
-  list.innerHTML = order.map((i, k) => { const l = LOJAS[i]; return `<div class="st${dist && k === 0 ? ' on' : ''}" data-i="${i}"><span class="n">${k + 1}</span><div>${dist ? `<span class="d">${k === 0 ? 'Mais perto · ' : ''}${dist[i] < 1 ? Math.round(dist[i] * 1000) + ' m' : dist[i].toFixed(1).replace('.', ',') + ' km'}</span>` : ''}<b>${l.nome}</b><span class="todo">${l.end}</span></div><a class="r" href="${route(l)}" target="_blank" rel="noopener" aria-label="Rota até ${l.nome}"><svg><use href="#i-go"/></svg></a></div>`; }).join('');
-  $$('.st').forEach(s => { s.addEventListener('mouseenter', () => hi(+s.dataset.i)); s.addEventListener('mouseleave', () => hi(-1)); });
+  list.innerHTML = order.map((i, k) => { const l = LOJAS[i]; return `<div class="st${dist && k === 0 ? ' on' : ''}" data-i="${i}"><span class="n">${k + 1}</span><div>${dist ? `<span class="d">${k === 0 ? 'Mais perto · ' : ''}${dist[i] < 1 ? Math.round(dist[i] * 1000) + ' m' : dist[i].toFixed(1).replace('.', ',') + ' km'}</span>` : ''}<b>${l.nome}</b><a class="gm" href="${l.gmn}" target="_blank" rel="noopener">${l.cidade} · ver endereço no Google</a></div><a class="r" href="${route(l)}" target="_blank" rel="noopener" aria-label="Rota até ${l.nome}"><svg><use href="#i-go"/></svg></a></div>`; }).join('');
+  $$('.st').forEach(s => { s.addEventListener('mouseenter', () => hi(+s.dataset.i)); s.addEventListener('mouseleave', () => hi(-1)); s.addEventListener('click', e => { if (e.target.closest('a') || !LM) return; const i = +s.dataset.i, l = LOJAS[i]; LM.flyTo([l.lat, l.lng], 16, { duration: 1 }); marks[i].openPopup(); if (innerWidth < 900) goTo('#map'); }); });
   if (MOTION) gsap.from('.st', { x: 40, opacity: 0, stagger: .05, duration: .5, ease: 'power3.out', clearProps: 'transform' });
 }
-function hi(i){ $$('.pin').forEach(p => p.classList.toggle('on', +p.dataset.i === i)); }
+function hi(i){ marks.forEach((m, k) => { const e = m.getElement(); if (e) e.querySelector('.mk').classList.toggle('on', k === i); }); }
 render(LOJAS.map((_, i) => i));
 function km(a, b){ const R = 6371, r = x => x * Math.PI / 180, dLa = r(b.lat - a.lat), dLn = r(b.lng - a.lng); const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
 $('#nearBtn').addEventListener('click', () => {
@@ -499,8 +521,7 @@ $('#nearBtn').addEventListener('click', () => {
     render(order, dist); hi(order[0]);
     const l = LOJAS[order[0]];
     msg.innerHTML = 'A mais perto é a <b>' + l.nome + '</b>. <a href="' + route(l) + '" target="_blank" rel="noopener" style="text-decoration:underline">Abrir rota</a>';
-    $$('.pin.you').forEach(x => x.remove());
-    if (me.lat < box.la0 && me.lat > box.la1 && me.lng > box.ln0 && me.lng < box.ln1) { const q = pos(me); const y = document.createElement('div'); y.className = 'pin you'; y.style.left = q.x + '%'; y.style.top = q.y + '%'; y.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#5A2E1B" stroke="#fff" stroke-width="3"/></svg>'; map.appendChild(y); }
+    if (LM) { if (youMk) youMk.remove(); youMk = L.marker([me.lat, me.lng], { icon: L.divIcon({ html: '<div class="you"></div>', className: '', iconSize: [20, 20], iconAnchor: [10, 10] }), zIndexOffset: 1000 }).addTo(LM); LM.flyToBounds(L.latLngBounds([[me.lat, me.lng], [l.lat, l.lng]]).pad(.35), { duration: 1.2, maxZoom: 16 }); setTimeout(() => marks[order[0]].openPopup(), 1300); }
     if (innerWidth < 900) goTo('#list');
   }, () => { msg.textContent = 'Não conseguimos sua localização. Veja todas as lojas na lista.'; }, { enableHighAccuracy: true, timeout: 9000 });
 });
@@ -623,7 +644,7 @@ if (MOTION) {
   })();
   /* lojas */
   gsap.from('.lj .left > *', { y: 40, opacity: 0, stagger: .08, duration: .8, scrollTrigger: { trigger: '#lojas', start: 'top 75%' } });
-  gsap.from('.pin', { y: -60, opacity: 0, stagger: .06, duration: .7, ease: 'bounce.out', scrollTrigger: { trigger: '#map', start: 'top 80%' } });
+  ScrollTrigger.create({ trigger: '#map', start: 'top 85%', once: true, onEnter: () => { const els = marks.map(m => m.getElement() && m.getElement().querySelector('.mk')).filter(Boolean); gsap.from(els, { y: -60, opacity: 0, stagger: .06, duration: .7, ease: 'bounce.out' }); } });
   gsap.to('#nearBtn', { scale: 1.05, duration: .7, yoyo: true, repeat: -1, ease: 'sine.inOut' });
   /* ambiente: 1ª e 3ª descem, a do meio sobe */
   gsap.matchMedia().add('(min-width: 900px)', () => {
