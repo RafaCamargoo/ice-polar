@@ -148,7 +148,7 @@ header.hide{transform:translateY(-100%)}
 .near small{font-size:13px;font-weight:700;opacity:.7}
 .mapw{position:relative;margin-top:26px}
 .map{position:relative;border-radius:28px;background:#f3ece2;aspect-ratio:1/1;overflow:hidden;z-index:1;box-shadow:0 20px 50px rgba(90,46,27,.15)}
-.map .leaflet-tile-pane{filter:saturate(.9) sepia(.08)}
+.map .leaflet-tile-pane{filter:saturate(.75) sepia(.12) brightness(1.03)}
 .map .leaflet-control-zoom{border:0!important;box-shadow:0 6px 16px rgba(90,46,27,.2)!important;border-radius:14px;overflow:hidden}
 .map .leaflet-control-zoom a{width:38px!important;height:38px!important;line-height:38px!important;color:var(--choc)!important;font-weight:800}
 .map .leaflet-control-attribution{font-size:10px;background:rgba(255,243,225,.85)!important}
@@ -493,14 +493,17 @@ let LM = null, marks = [], youMk = null;
 const scBounds = () => L.latLngBounds(SC.map(l => [l.lat, l.lng])).pad(.12);
 if (window.L) {
   LM = L.map('map', { scrollWheelZoom: false, dragging: !L.Browser.mobile, tap: false, zoomControl: true, attributionControl: true });
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 19, subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO' }).addTo(LM);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(LM);
   LM.fitBounds(scBounds());
   marks = LOJAS.map((l, i) => L.marker([l.lat, l.lng], { icon: L.divIcon({ html: PIN(i % 2 ? '#5A2E1B' : '#F0457E'), className: '', iconSize: [38, 46], iconAnchor: [19, 45], popupAnchor: [0, -40] }), title: l.nome, riseOnHover: true })
     .bindPopup(`<div class="pp"><b>${l.nome}</b>${l.cidade} · SP<div class="bt"><a href="${route(l)}" target="_blank" rel="noopener">Como chegar</a><a class="g" href="${l.gmn}" target="_blank" rel="noopener">Ver no Google</a></div></div>`)
     .addTo(LM));
   let iti = false;
   $('#itiraBtn').addEventListener('click', () => { iti = !iti; if (iti) { LM.flyTo([ITI.lat, ITI.lng], 15, { duration: 1.2 }); marks[LOJAS.indexOf(ITI)].openPopup(); } else LM.flyToBounds(scBounds(), { duration: 1.2 }); $('#itiraBtn span').textContent = iti ? 'Ver São Carlos' : 'Ver Itirapina'; });
-  addEventListener('load', () => LM.invalidateSize());
+  let fitted = false;
+  const refit = () => { LM.invalidateSize(); if (!fitted) LM.fitBounds(scBounds()); };
+  addEventListener('load', refit);
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { refit(); fitted = true; o.disconnect(); } }).observe($('#map'));
 } else { $('#itiraBtn').hidden = true; }
 function render(order, dist){
   list.innerHTML = order.map((i, k) => { const l = LOJAS[i]; return `<div class="st${dist && k === 0 ? ' on' : ''}" data-i="${i}"><span class="n">${k + 1}</span><div>${dist ? `<span class="d">${k === 0 ? 'Mais perto · ' : ''}${dist[i] < 1 ? Math.round(dist[i] * 1000) + ' m' : dist[i].toFixed(1).replace('.', ',') + ' km'}</span>` : ''}<b>${l.nome}</b><a class="gm" href="${l.gmn}" target="_blank" rel="noopener">${l.cidade} · ver endereço no Google</a></div><a class="r" href="${route(l)}" target="_blank" rel="noopener" aria-label="Rota até ${l.nome}"><svg><use href="#i-go"/></svg></a></div>`; }).join('');
