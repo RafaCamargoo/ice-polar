@@ -316,6 +316,15 @@ section{position:relative}
   </div>
 </section>
 
+<section id="tamanho" data-nav="Tamanho">
+  <div class="pin">
+    <div class="lbl">Por que otimizar · role para diminuir</div>
+    <div class="row"><div><b>Logo atual</b><div class="px" id="px1">180 px</div></div><div class="box"><img id="s1" src="img/urso-atual.png" alt="Logo atual diminuindo" style="width:180px"></div></div>
+    <div class="row"><div><b>Ícone otimizado</b><div class="px" id="px2">180 px</div></div><div class="box"><img id="s2" src="img/icone-c.svg" alt="Ícone diminuindo" style="width:180px"></div></div>
+    <p id="tamMsg" style="font-weight:700;max-width:640px">Pequena, a logo atual vira um borrão. O ícone continua sendo o urso da Ice Polar até 16 px.</p>
+  </div>
+</section>
+
 <section id="logo" data-nav="Logo">
   <div class="pin">
     <h2 class="t">A mesma marca, pronta pra qualquer tamanho.</h2>
@@ -328,15 +337,6 @@ section{position:relative}
       </div>
     </div>
     <div class="cap" id="oCap">Logo atual</div>
-  </div>
-</section>
-
-<section id="tamanho" data-nav="Tamanho">
-  <div class="pin">
-    <div class="lbl">Por que otimizar · role para diminuir</div>
-    <div class="row"><div><b>Logo atual</b><div class="px" id="px1">180 px</div></div><div class="box"><img id="s1" src="img/urso-atual.png" alt="Logo atual diminuindo" style="width:180px"></div></div>
-    <div class="row"><div><b>Ícone otimizado</b><div class="px" id="px2">180 px</div></div><div class="box"><img id="s2" src="img/icone-c.svg" alt="Ícone diminuindo" style="width:180px"></div></div>
-    <p id="tamMsg" style="font-weight:700;max-width:640px">Pequena, a logo atual vira um borrão. O ícone continua sendo o urso da Ice Polar até 16 px.</p>
   </div>
 </section>
 
@@ -664,6 +664,7 @@ if (!MOTION) {
   gsap.from('#fimTitle .ch', { yPercent: 115, rotate: 8, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: .055, scrollTrigger: { trigger: '#fim', start: 'top 60%' } });
   gsap.from('#fim img', { scale: .6, opacity: 0, rotate: -12, duration: 1, ease: 'back.out(1.6)', scrollTrigger: { trigger: '#fim', start: 'top 65%' } });
 
+  ScrollTrigger.sort(); ScrollTrigger.refresh();
   addEventListener('load', () => ScrollTrigger.refresh());
 }
 }
